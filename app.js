@@ -43,20 +43,49 @@ async function lerTudo(tabela, colunas = '*', ajustar = (q) => q) {
 function telaLogin(msg = '') {
   document.body.classList.add('tela-login');
   $app.innerHTML = `
-  <form class="login" id="f-login">
-    <div class="logo-faixa"><img src="${LOGO}" alt="OTIMIZE Soluções e Treinamentos"></div>
-    <h1 class="produto">Otimize Cobra</h1>
-    <p class="cliente">${esc(NOME_CLIENTE)}</p>
-    <p>Acesso restrito. Os dados são sensíveis (LGPD).</p>
-    <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
-    <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" required>
-    <p class="erro" id="erro-login">${esc(msg)}</p>
-    <button class="btn" style="width:100%">Entrar</button>
-  </form>`;
+  <main class="lg">
+    <section class="lg-marca" aria-hidden="false">
+      <img class="lg-logo" src="${LOGO}" alt="OTIMIZE Soluções e Treinamentos">
+      <div class="lg-texto">
+        <h1 class="lg-titulo">Otimize <b>Cobra</b></h1>
+        <p class="lg-sub">Cobrança organizada: quem deve, quem foi contatado e o que foi combinado.</p>
+        <ul class="lg-lista">
+          <li>Histórico de contatos e retornos de cada cliente</li>
+          <li>Comparativo mês a mês da inadimplência</li>
+          <li>WhatsApp a um clique, direto da ficha</li>
+        </ul>
+      </div>
+      <small class="lg-rodape">OTIMIZE Soluções e Treinamentos</small>
+    </section>
+    <section class="lg-painel">
+      <form class="lg-form" id="f-login" novalidate>
+        <img class="lg-logo-mobile" src="${LOGO}" alt="OTIMIZE Soluções e Treinamentos">
+        <p class="lg-etiqueta">${esc(NOME_CLIENTE)}</p>
+        <h2>Acesse sua conta</h2>
+        <p class="lg-aviso">Acesso restrito à equipe autorizada. Os dados são sensíveis (LGPD).</p>
+        <label for="em">E-mail</label>
+        <input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="seu@email.com.br" required>
+        <label for="se">Senha</label>
+        <div class="lg-senha"><input id="se" type="password" autocomplete="current-password" required>
+          <button type="button" id="ver-senha" aria-label="Mostrar senha">Mostrar</button></div>
+        <p class="erro lg-erro" id="erro-login" role="alert">${esc(msg)}</p>
+        <button class="btn lg-entrar" id="b-entrar">Entrar</button>
+        <p class="lg-ajuda">Problemas para entrar? Fale com a OTIMIZE.</p>
+      </form>
+    </section>
+  </main>`;
+  const em = document.getElementById('em'), se = document.getElementById('se'), er = document.getElementById('erro-login'), bt = document.getElementById('b-entrar');
+  em.focus();
+  document.getElementById('ver-senha').onclick = (e) => {
+    const mostrar = se.type === 'password'; se.type = mostrar ? 'text' : 'password';
+    e.target.textContent = mostrar ? 'Ocultar' : 'Mostrar'; e.target.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+  };
   document.getElementById('f-login').onsubmit = async (e) => {
     e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('se').value });
-    if (error) { document.getElementById('erro-login').textContent = 'E-mail ou senha inválidos.'; return; }
+    if (!em.value.trim() || !se.value) { er.textContent = 'Informe e-mail e senha.'; return; }
+    bt.disabled = true; bt.textContent = 'Entrando…'; er.textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: se.value });
+    if (error) { er.textContent = 'E-mail ou senha inválidos.'; bt.disabled = false; bt.textContent = 'Entrar'; se.select(); return; }
     iniciar();
   };
 }

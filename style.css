@@ -15,6 +15,43 @@ button,input,select,textarea{font:inherit}
 
 /* login */
 body.tela-login{background:var(--preto)}
+main.lg{max-width:none;margin:0;padding:0}
+.lg{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lg-marca{background:var(--preto);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lg-marca::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--vermelho)}
+.lg-marca::after{content:"";position:absolute;right:-140px;bottom:-140px;width:420px;height:420px;border:56px solid #ffffff0d;border-radius:50%}
+.lg-logo{height:110px;width:auto;align-self:flex-start;margin-left:-12px}
+.lg-texto{max-width:460px;position:relative;z-index:1}
+.lg-titulo{font-size:2.6rem;text-transform:uppercase;letter-spacing:.14em;font-weight:300;margin:0 0 14px;line-height:1.1}
+.lg-titulo b{font-weight:700;color:#fff;border-bottom:4px solid var(--vermelho);padding-bottom:2px}
+.lg-sub{font-size:1.1rem;color:#d8d8d4;margin:0 0 26px;line-height:1.5}
+.lg-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:#e8e8e4}
+.lg-lista li{padding-left:22px;position:relative}
+.lg-lista li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:2px;background:var(--vermelho)}
+.lg-rodape{color:#9a9a96;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.lg-painel{background:var(--branco);display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.lg-form{width:100%;max-width:380px}
+.lg-logo-mobile{display:none}
+.lg-etiqueta{display:inline-block;margin:0 0 14px;padding:3px 10px;border:1px solid var(--grafite);border-radius:99px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--grafite)}
+.lg-form h2{margin:0 0 6px;font-size:1.7rem;font-weight:600;letter-spacing:.01em}
+.lg-aviso{color:var(--suave);margin:0 0 18px}
+.lg-form label{display:block;margin:14px 0 5px;font-weight:600}
+.lg-form input{width:100%;padding:11px 12px;font-size:15px;border-radius:var(--raio)}
+.lg-senha{position:relative}
+.lg-senha input{padding-right:84px}
+.lg-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--grafite);font-weight:600;font-size:12px;cursor:pointer;padding:6px 8px;border-radius:var(--raio-sm)}
+.lg-senha button:hover{background:#00000010}
+.lg-erro{margin:12px 0 0;min-height:1.4em;padding:0}
+.lg-erro:not(:empty){background:var(--perigo-bg);border-left:4px solid var(--preto);padding:8px 10px;border-radius:var(--raio-sm)}
+.lg-entrar{width:100%;margin-top:14px;padding:12px 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.lg-entrar:disabled{opacity:.7;cursor:wait}
+.lg-ajuda{text-align:center;color:var(--suave);font-size:12px;margin:18px 0 0}
+@media (max-width:860px){
+  .lg{grid-template-columns:1fr}
+  .lg-marca{display:none}
+  .lg-painel{background:var(--branco);min-height:100vh;align-items:flex-start;padding-top:8vh}
+  .lg-logo-mobile{display:block;background:var(--preto);height:84px;width:auto;margin:0 0 22px;padding:6px 14px;border-radius:var(--raio)}
+}
 .login{max-width:380px;margin:9vh auto;background:var(--branco);padding:0 28px 28px;border-radius:var(--raio);overflow:hidden}
 .login .logo-faixa{background:var(--preto);margin:0 -28px 22px;padding:22px 0 10px;text-align:center}
 .login .logo-faixa img{height:96px}
