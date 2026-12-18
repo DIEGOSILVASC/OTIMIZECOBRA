@@ -146,7 +146,7 @@ function desenhar() {
   <header class="topo">
     <div class="marca"><img src="${LOGO}" alt="OTIMIZE"><span class="prod">Cobra<small>${esc(NOME_CLIENTE)}</small></span></div>
     <nav>${abas.map(([id, rot]) => `<button data-aba="${id}" class="${S.aba === id ? 'ativo' : ''}">${rot}${id === 'confirmar' && aguardando().length ? `<span class="cont">${aguardando().length}</span>` : ''}</button>`).join('')}</nav>
-    <div class="usuario">${esc(S.perfil.nome)} · ${podeEditar() ? 'acesso completo' : 'somente visualização'}
+    <div class="usuario"><span class="nome">${esc(S.perfil.nome)}<span class="papel"> · ${podeEditar() ? 'acesso completo' : 'somente visualização'}</span></span>
       <button id="b-sair">Sair</button></div>
   </header>
   <main id="conteudo"></main><div id="modal-area"></div>`;

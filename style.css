@@ -90,7 +90,7 @@ input:disabled,select:disabled,textarea:disabled{background:#f0f0ec;color:#777}
 .btn.wa{background:var(--grafite)}.btn.wa:hover{background:var(--preto)}
 .btn.peq{padding:4px 9px;font-size:12px}
 .card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:16px;margin-bottom:16px}
-.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:14px}
 .kpi small{color:var(--suave);display:block}
 .kpi b{font-size:1.5rem;display:block;margin:2px 0}
@@ -172,3 +172,21 @@ main>h2.disp{text-transform:uppercase;letter-spacing:.02em;font-weight:400}
 .rodape-marca{text-align:center;color:var(--suave);font-size:11px;padding:20px 0 28px;letter-spacing:.04em}
 a{color:var(--vermelho)}a:hover{color:var(--vermelho-esc)}
 .btn.wa,.btn.wa:hover{color:#fff}
+
+/* celular: cabeçalho compacto (marca + usuário numa linha, menu rolando na horizontal) */
+@media(max-width:700px){
+  header.topo{display:grid;grid-template-columns:1fr auto;grid-template-areas:"marca usuario" "menu menu";gap:0 10px;padding:0 12px}
+  header.topo .marca{grid-area:marca;padding:8px 0;gap:10px;min-width:0}
+  header.topo .marca img{height:34px}
+  header.topo .marca .prod{font-size:13px;padding-left:10px}
+  .usuario{grid-area:usuario;font-size:12px;gap:8px;justify-self:end}
+  .usuario .papel{display:none}
+  .usuario button{padding:4px 9px}
+  nav{grid-area:menu;flex:none;flex-wrap:nowrap;overflow-x:auto;gap:0;margin:0 -12px;padding:0 6px;border-top:1px solid #ffffff1f;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none;white-space:nowrap;padding:12px 11px;font-size:13px}
+  main{padding:12px}
+  .card{padding:12px}
+  .fundo-modal{padding:8px 6px}
+  .modal{padding:12px}
+}
