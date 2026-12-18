@@ -1,0 +1,137 @@
+/* Tokens do design system OTIMIZE: vermelho #990000 (acento), vinho #6E1C00, tinta #231F20, grafite #3C3C3B, preto #1D1D1B.
+   A marca não tem cores de estado: o vermelho NÃO sinaliza erro. Alertas usam âmbar e preto. */
+:root{
+  --preto:#1D1D1B; --vermelho:#990000; --vermelho-esc:#6E1C00; --branco:#fff;
+  --fundo:#F6F6F6; --borda:#d9d9d6; --texto:#231F20; --suave:#5d5d5a; --grafite:#3C3C3B;
+  --ok:#1f6b3f; --alerta:#8a5a00; --alerta-bg:#fff3d9; --alerta-borda:#e8c27a; --perigo-bg:#eceae6;
+  --raio:4px; --raio-sm:2px;
+  font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-size:14px;line-height:1.4}
+h1,h2,h3{margin:0 0 .5rem} h2{font-size:1.15rem} h3{font-size:1rem}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+
+/* login */
+body.tela-login{background:var(--preto)}
+.login{max-width:380px;margin:9vh auto;background:var(--branco);padding:0 28px 28px;border-radius:var(--raio);overflow:hidden}
+.login .logo-faixa{background:var(--preto);margin:0 -28px 22px;padding:22px 0 10px;text-align:center}
+.login .logo-faixa img{height:96px}
+.login .produto{font-size:1.25rem;text-transform:uppercase;letter-spacing:.12em;font-weight:400;margin:0 0 2px}
+.login .cliente{color:var(--suave);margin:0 0 6px}
+.login p{color:var(--suave);margin-top:0}
+.login label{display:block;margin:12px 0 4px;font-weight:600}
+.login input{width:100%}
+.erro{color:var(--texto);font-weight:600;margin-top:10px;min-height:1.2em}
+
+/* topo */
+header.topo{background:var(--preto);color:var(--branco);display:flex;align-items:center;gap:16px;padding:0 20px;flex-wrap:wrap}
+header.topo .marca{display:flex;align-items:center;gap:12px;padding:8px 0}
+header.topo .marca img{height:46px;display:block}
+header.topo .marca .prod{text-transform:uppercase;letter-spacing:.12em;font-size:15px;border-left:1px solid #ffffff40;padding-left:12px;line-height:1.1}
+header.topo .marca .prod small{display:block;font-size:10px;letter-spacing:.06em;color:#bdbdb8;text-transform:none;margin-top:2px}
+nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;color:#bdbdb8;padding:16px 14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button:hover{color:#fff}
+nav button.ativo{color:#fff;border-bottom-color:#fff}
+nav button .cont{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:#fff;color:var(--preto);font-size:11px;font-weight:700;text-align:center}
+.usuario{font-size:12px;color:#cfcfca;display:flex;align-items:center;gap:10px}
+.usuario button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:var(--raio-sm);padding:5px 10px;cursor:pointer}
+main{max-width:1280px;margin:0 auto;padding:20px}
+
+/* componentes */
+input,select,textarea{border:1px solid var(--borda);border-radius:var(--raio-sm);padding:7px 9px;background:#fff;color:var(--texto)}
+input:focus,select:focus,textarea:focus{outline:2px solid #99000040;border-color:var(--vermelho)}
+textarea{width:100%;min-height:64px;resize:vertical}
+input:disabled,select:disabled,textarea:disabled{background:#f0f0ec;color:#777}
+.btn{background:var(--vermelho);color:#fff;border:0;border-radius:var(--raio-sm);padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--vermelho-esc)}
+.btn:disabled{background:#bbb;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--texto);border:1px solid var(--grafite);font-weight:500}
+.btn.sec:hover{background:#ececea}
+.btn.wa{background:var(--grafite)}.btn.wa:hover{background:var(--preto)}
+.btn.peq{padding:4px 9px;font-size:12px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:16px;margin-bottom:16px}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:14px}
+.kpi small{color:var(--suave);display:block}
+.kpi b{font-size:1.5rem;display:block;margin:2px 0}
+.kpi .delta{font-size:12px}
+.pos{color:var(--texto);font-weight:600} .neg{color:var(--ok);font-weight:600}   /* inadimplência subindo: ▲ em texto forte (a marca não usa vermelho como sinal de erro) */
+.muted{color:var(--suave)}
+.aviso{background:var(--alerta-bg);border:1px solid var(--alerta-borda);border-radius:var(--raio);padding:10px 14px;margin-bottom:12px}
+.aviso.perigo{background:var(--perigo-bg);border:1px solid var(--grafite);border-left:5px solid var(--preto)}
+.aviso.ok{background:#e4f5ea;border-color:#9fd3b2}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filtros input[type=search]{min-width:300px}
+
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:7px 9px;border-bottom:1px solid #ecece7;text-align:left;vertical-align:top}
+th{background:#fafaf8;font-size:12px;color:var(--suave);position:sticky;top:0;white-space:nowrap}
+th.ord{cursor:pointer}th.ord:hover{color:var(--texto)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.clic{cursor:pointer}tr.clic:hover{background:#faf6f6}
+tr.velha{background:#fff9ec}            /* destaque: tem parcela com mais de 5 anos */
+tr.spcvelha{background:#ecebe7;box-shadow:inset 4px 0 0 var(--preto)}         /* destaque forte: negativado com parcela > 5 anos */
+tr.saiu{opacity:.55}
+.tabela-rolagem{overflow:auto;max-height:68vh;border:1px solid var(--borda);border-radius:var(--raio)}
+
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#eee;color:#444;white-space:nowrap}
+.tag.velha{background:var(--alerta-bg);color:var(--alerta);border:1px solid var(--alerta-borda)}
+.tag.spc{background:#222;color:#fff}
+.tag.perigo{background:var(--preto);color:#fff;outline:1px solid #fff;outline-offset:-3px}
+.tag.novo{background:#e4f5ea;color:var(--ok)}
+[data-sit="Em contato"]{background:#e1ecff;color:#1b4aa8}
+[data-sit="Promessa de pagamento"]{background:#e4f5ea;color:var(--ok)}
+[data-sit="Recebido parcial"]{background:#d9f2e8;color:#0d6b4d}
+[data-sit="Em cobrança"]{background:#fff3d9;color:var(--alerta)}
+[data-sit="Disse que não vai pagar"]{background:#e6e3de;color:var(--preto);border:1px solid var(--grafite)}
+[data-sit="Sem contato"]{background:#e9e9e4;color:#555}
+[data-sit="Falecido"]{background:#ddd;color:#333}
+
+.barra{display:flex;align-items:center;gap:8px;margin:5px 0}
+.barra .rot{width:110px;font-size:12px;color:var(--suave)}
+.barra .fio{flex:1;background:#eee;border-radius:4px;height:16px;overflow:hidden}
+.barra .fio i{display:block;height:100%;background:var(--preto)}
+.barra .fio i.v{background:var(--vermelho)}   /* vermelho como acento de destaque, não como alarme */
+.barra .val{width:150px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+
+/* ficha */
+.fundo-modal{position:fixed;inset:0;background:#0007;z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
+.modal{background:var(--fundo);width:min(980px,100%);border-radius:var(--raio);padding:18px;position:relative}
+.modal .fechar{position:absolute;right:12px;top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.barra .rot{width:80px}.barra .val{width:110px}}
+.campo{margin-bottom:10px}.campo label{display:block;font-weight:600;font-size:12px;color:var(--suave);margin-bottom:3px}
+.campo input,.campo select{width:100%}
+.linha-tel{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.hist{border-left:3px solid var(--borda);padding-left:10px;margin:0 0 10px}
+.hist small{color:var(--suave)}
+
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--preto);color:#fff;padding:10px 18px;border-radius:var(--raio);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+#toast.on{opacity:1}#toast.erro-t{background:var(--alerta-bg);color:var(--texto);border:2px solid var(--alerta);font-weight:600}
+.zona-arq{border:2px dashed var(--borda);border-radius:var(--raio);padding:26px;text-align:center;background:#fff}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.chk .ic{font-weight:700}.chk.ok .ic{color:var(--ok)}.chk.no .ic{color:var(--texto)}
+@media print{header.topo,.filtros,.btn{display:none!important}}
+.campo input[type=checkbox]{width:auto;margin-right:6px}
+.campo label:has(input[type=checkbox]){display:flex;align-items:center;color:var(--texto);font-size:14px}
+
+[data-sit="Quitado"]{background:#c9eed7;color:#0b5c2f}
+.colunas{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;align-items:end;height:170px;padding-top:18px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
+.col i{display:block;width:78%;max-width:34px;background:var(--preto);border-radius:3px 3px 0 0;min-height:1px}
+.col .num{font-size:11px;color:var(--suave);height:14px}
+.col .dia{font-size:10px;color:var(--suave);height:14px;white-space:nowrap}
+
+/* títulos em caixa alta, como no design system */
+h1.disp,.card>h2,.card>h3{text-transform:none}
+main>h2.disp{text-transform:uppercase;letter-spacing:.02em;font-weight:400}
+.tag[data-sit="Pagamento informado"]{background:#fff3d9;color:var(--alerta);border:1px solid var(--alerta-borda)}
+.pend{border-left:5px solid var(--vermelho)}
+.pag-linha{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:10px;align-items:start}
+@media(max-width:800px){.pag-linha{grid-template-columns:1fr}}
+.rodape-marca{text-align:center;color:var(--suave);font-size:11px;padding:20px 0 28px;letter-spacing:.04em}
+a{color:var(--vermelho)}a:hover{color:var(--vermelho-esc)}
+.btn.wa,.btn.wa:hover{color:#fff}
