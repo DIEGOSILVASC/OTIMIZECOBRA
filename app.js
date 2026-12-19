@@ -441,7 +441,7 @@ async function fichaCliente(cod) {
       <div>
         ${ed ? `<div class="card"><h3>Registrar contato</h3>
           <div class="cols" style="gap:8px"><div class="campo"><label>Canal</label><select id="ct-canal">${CANAIS.map((c) => `<option>${c}</option>`).join('')}</select></div>
-          <div class="campo"><label>Situação após o contato</label><select id="ct-sit"><option value="">(manter)</option>${SITUACOES_MANUAIS.map((s) => `<option>${esc(s)}</option>`).join('')}</select></div></div>
+          <div class="campo"><label>Situação após o contato</label><select id="ct-sit">${l.situacao === 'Não contatado' ? '<option value="">Selecione…</option>' : '<option value="">(manter: ' + esc(l.situacao) + ')</option>'}${SITUACOES_MANUAIS.filter((s) => s !== 'Não contatado').map((s) => `<option>${esc(s)}</option>`).join('')}</select></div></div>
           <div class="campo"><label>O que aconteceu</label><textarea id="ct-res" placeholder="Ex.: atendeu, pediu para ligar na sexta; número não existe; prometeu pagar R$ 100 dia 20"></textarea></div>
           <div class="cols" style="gap:8px"><div class="campo"><label>Promessa: data</label><input type="date" id="ct-pdata"></div>
           <div class="campo"><label>Promessa: valor (R$)</label><input id="ct-pval" inputmode="decimal" placeholder="0,00"></div></div>
@@ -499,6 +499,8 @@ async function fichaCliente(cod) {
     if (!res) return toast('Descreva o que aconteceu no contato.', true);
     const val = document.getElementById('ct-pval').value.replace(/\./g, '').replace(',', '.');
     const sitApos = document.getElementById('ct-sit').value || null;
+    const atual = S.linhas.find((x) => x.cod === cod)?.situacao;
+    if (!sitApos && atual === 'Não contatado') return toast('Ao registrar um contato, escolha a nova situação: o cliente não pode continuar como “Não contatado”.', true);
     const { error } = await sb.from('contatos').insert({
       cod, canal: document.getElementById('ct-canal').value, resultado: res, situacao_apos: sitApos,
       promessa_data: document.getElementById('ct-pdata').value || null, promessa_valor: val ? Number(val) : null,
