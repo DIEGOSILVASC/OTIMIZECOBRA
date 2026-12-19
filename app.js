@@ -703,9 +703,9 @@ function viewConferir(cab, ag) {
     <p class="muted">Data e valor prometidos no último contato de cada cliente. Quando a data chegar, confira se o dinheiro entrou e lance o recebimento na ficha do cliente. Se não entrou, registre um novo contato.</p>
     ${listaAgenda(ag.promessas, 'Nenhuma promessa de pagamento em aberto. Ao registrar um contato, preencha “Promessa de pagamento”.', true)}</div>
   <div class="card"><h3>Tratados recentemente</h3>
-    ${tratados.length ? `<div class="tabela-rolagem" style="max-height:340px"><table><thead><tr><th>Cliente</th><th>Informado</th><th>Status</th><th class="n">Valor confirmado</th><th>Confirmado por</th></tr></thead><tbody>
-    ${tratados.map((p) => `<tr class="clic" data-ficha="${esc(p.cod)}"><td>${esc(p.cod)} · ${esc(nomeDe(p.cod))}</td><td>${p.valor_informado != null ? brl(p.valor_informado) : '—'} · ${esc(p.forma)}</td>
-      <td>${STATUS_ROT[p.status]}${p.resultado ? ' (' + esc(p.resultado) + ')' : ''}</td><td class="n">${p.valor_confirmado != null ? brl(p.valor_confirmado) : '—'}</td><td>${esc(p.confirmado_por_nome || '—')}</td></tr>`).join('')}
+    ${tratados.length ? `<div class="tabela-rolagem" style="max-height:340px"><table><thead><tr><th>Data</th><th>Cliente</th><th>Informado</th><th>Status</th><th class="n">Valor confirmado</th><th>Recebido em</th><th>Confirmado por</th></tr></thead><tbody>
+    ${tratados.map((p) => `<tr class="clic" data-ficha="${esc(p.cod)}"><td>${dataLocal(p.confirmado_em || p.estornado_em || p.informado_em, true)}</td><td>${esc(p.cod)} · ${esc(nomeDe(p.cod))}</td><td>${p.valor_informado != null ? brl(p.valor_informado) : '—'} · ${esc(p.forma)}</td>
+      <td>${STATUS_ROT[p.status]}${p.resultado ? ' (' + esc(p.resultado) + ')' : ''}</td><td class="n">${p.valor_confirmado != null ? brl(p.valor_confirmado) : '—'}</td><td>${p.data_recebimento ? dataBR(p.data_recebimento) : '—'}</td><td>${esc(p.confirmado_por_nome || '—')}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="muted">Nenhum ainda.</p>'}</div>`;
   const recarregar = async () => { await carregar(); desenhar(); };
   ligarAcoesPagamento($c(), recarregar);
