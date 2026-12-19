@@ -64,7 +64,7 @@ export const linkWhatsApp = (wa, texto = '') =>
  * Junta clientes + parcelas ativas + contatos em linhas prontas para a tela.
  * contatos deve vir ordenado do mais novo para o mais antigo.
  */
-export function montarLinhas(clientes, parcelas, contatos, refISO) {
+export function montarLinhas(clientes, parcelas, contatos, refISO, pagamentos = []) {
   const porCod = new Map();
   for (const p of parcelas) {
     if (!p.ativa) continue;
@@ -77,10 +77,20 @@ export function montarLinhas(clientes, parcelas, contatos, refISO) {
     if (!ultimo.has(ct.cod)) ultimo.set(ct.cod, ct);
     qtdContatos.set(ct.cod, (qtdContatos.get(ct.cod) || 0) + 1);
   }
+  // Recebimentos confirmados DEPOIS da data de emissão do relatório vigente abatem o saldo.
+  // (O que entrou até a emissão já está refletido no próprio relatório; o próximo relatório absorve o resto.)
+  const recebido = new Map(); const ultReceb = new Map();
+  for (const pg of pagamentos) {
+    if (pg.status !== 'confirmado') continue;
+    if (pg.data_recebimento && pg.data_recebimento > refISO) recebido.set(pg.cod, (recebido.get(pg.cod) || 0) + Number(pg.valor_confirmado || 0));
+    if (!ultReceb.has(pg.cod) || pg.confirmado_em > ultReceb.get(pg.cod)) ultReceb.set(pg.cod, pg.confirmado_em);
+  }
   const hoje = new Date().toISOString().slice(0, 10);
   return clientes.map((c) => {
     const ps = porCod.get(c.cod) || [];
-    const saldo = ps.reduce((s, p) => s + Number(p.saldo), 0);
+    const saldoRelatorio = ps.reduce((s, p) => s + Number(p.saldo), 0);
+    const recebidoDesde = Math.round((recebido.get(c.cod) || 0) * 100) / 100;
+    const saldo = Math.max(0, Math.round((saldoRelatorio - recebidoDesde) * 100) / 100);
     const corrigido = ps.reduce((s, p) => s + Number(p.corrigido), 0);
     const maxAtraso = ps.reduce((m, p) => Math.max(m, p.atraso), 0);
     const velhas = ps.filter((p) => acimaDe5Anos(p.vencto, refISO));
@@ -89,7 +99,7 @@ export function montarLinhas(clientes, parcelas, contatos, refISO) {
     const proximo = ult?.proximo_contato || null;
     const tels = telefonesDoCliente(c);
     return {
-      ...c, parcelas: ps, saldo, corrigido, maxAtraso, qtdParcelas: ps.length,
+      ...c, parcelas: ps, saldo, saldoRelatorio, recebidoDesde, ultimoRecebimentoEm: ultReceb.get(c.cod) || null, corrigido, maxAtraso, qtdParcelas: ps.length,
       temVelha: velhas.length > 0, todasVelhas: ps.length > 0 && velhas.length === ps.length, saldoVelho,
       spcVelha: !!c.spc && velhas.length > 0,
       ultimoContato: ult, qtdContatos: qtdContatos.get(c.cod) || 0,
@@ -259,4 +269,32 @@ export function resumoPagamentos(pagamentos, de, ate, agora = Date.now()) {
     aguardando: { qtd: aguardando.length, valor: soma(aguardando, 'valor_informado'), maisDe2Dias: aguardando.filter((p) => dias(p) >= 2).length,
                   maisAntigoDias: aguardando.length ? Math.max(...aguardando.map(dias)) : 0 },
   };
+}
+
+/* ------------------------------------------------------------------ agenda */
+const somaDiasISO = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const GRUPOS_AGENDA = [['atrasado', 'Atrasados'], ['hoje', 'Hoje'], ['semana', 'Próximos 7 dias'], ['depois', 'Mais adiante']];
+
+/**
+ * Agenda da cobrança, a partir do ÚLTIMO contato de cada cliente:
+ *  - promessas: promessa de pagamento (data e valor) que ainda não foi seguida de um recebimento confirmado;
+ *  - retornos: "próximo contato" combinado.
+ * Clientes quitados, falecidos ou que saíram do relatório não entram.
+ */
+export function montarAgenda(linhas, hoje = new Date().toISOString().slice(0, 10)) {
+  const grupo = (d) => (d < hoje ? 'atrasado' : d === hoje ? 'hoje' : d <= somaDiasISO(hoje, 7) ? 'semana' : 'depois');
+  const diasAte = (d) => Math.round((new Date(d + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5);
+  const promessas = [], retornos = [];
+  for (const l of linhas) {
+    if (!l.ativo || l.situacao === 'Falecido' || l.situacao === 'Quitado') continue;
+    const u = l.ultimoContato; if (!u) continue;
+    const base = { cod: l.cod, nome: l.nome, saldo: l.saldo, situacao: l.situacao, nota: u.obs || u.resultado || '', celular: l.celular };
+    if (u.promessa_data && !(l.ultimoRecebimentoEm && l.ultimoRecebimentoEm >= u.data_hora))
+      promessas.push({ ...base, data: u.promessa_data, valor: u.promessa_valor, grupo: grupo(u.promessa_data), dias: diasAte(u.promessa_data) });
+    if (u.proximo_contato) retornos.push({ ...base, data: u.proximo_contato, grupo: grupo(u.proximo_contato), dias: diasAte(u.proximo_contato) });
+  }
+  const ord = (a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.nome.localeCompare(b.nome));
+  promessas.sort(ord); retornos.sort(ord);
+  const urgentes = (xs) => xs.filter((x) => x.grupo === 'atrasado' || x.grupo === 'hoje').length;
+  return { promessas, retornos, urgentesPromessas: urgentes(promessas), urgentesRetornos: urgentes(retornos) };
 }

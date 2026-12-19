@@ -1,7 +1,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, MENSAGEM_PADRAO, INATIVIDADE_MIN, NOME_CLIENTE } from './config.js';
 import { parseRelatorio, decodificar, normalizarTelefone } from './parser.js';
 import {
-  SITUACOES, SITUACOES_MANUAIS, FORMAS_PAGAMENTO, resumoPagamentos, CANAIS, FAIXAS, brl, dataBR, esc, envelhecimento, montarLinhas, comparar, previaImportacao,
+  SITUACOES, SITUACOES_MANUAIS, FORMAS_PAGAMENTO, resumoPagamentos, CANAIS, FAIXAS, brl, dataBR, esc, envelhecimento, montarLinhas, montarAgenda, GRUPOS_AGENDA, comparar, previaImportacao,
   linkWhatsApp, montarMensagem, acimaDe5Anos, dataLocal, desempenho, periodo, diaLocal,
 } from './logic.js';
 
@@ -19,6 +19,8 @@ const podeEditar = () => S.perfil?.papel === 'cobranca';
 const podeConfirmar = () => podeEditar();   // a conferência com o financeiro é por fora do sistema
 const LOGO = 'assets/otimize-logo-negativo.svg';   // versão negativa oficial (só sobre fundo preto)
 const aguardando = () => S.pagamentos.filter((p) => p.status === 'aguardando');
+/** Itens da Agenda que pedem ação hoje: avisos de pagamento, promessas e retornos vencidos ou de hoje. */
+const contAgenda = () => { const a = montarAgenda(S.linhas); return aguardando().length + a.urgentesPromessas + a.urgentesRetornos; };
 
 function toast(msg, erro = false) {
   const t = document.getElementById('toast');
@@ -132,7 +134,7 @@ async function carregar() {
   ]);
   Object.assign(S, { imps, clientes, parcelas, contatos, historico, pagamentos });
   S.ref = imps[0]?.data_emissao || new Date().toISOString().slice(0, 10);
-  S.linhas = montarLinhas(clientes, parcelas, contatos, S.ref);
+  S.linhas = montarLinhas(clientes, parcelas, contatos, S.ref, pagamentos);
   S.cacheCmp = null;
   const comDetalhe = imps.filter((i) => i.detalhe);   // só os 2 últimos relatórios mantêm o detalhe
   if (comDetalhe.length > 1 && !comDetalhe.some((i) => i.id === S.comp.a) ) { S.comp.b = comDetalhe[0].id; S.comp.a = comDetalhe[1].id; }
@@ -140,19 +142,19 @@ async function carregar() {
 
 /* ------------------------------------------------------------------ layout */
 function desenhar() {
-  const abas = [['painel', 'Painel'], ['confirmar', 'A conferir'], ['desempenho', 'Desempenho'], ['clientes', 'Clientes'], ['comparativo', 'Comparativo']];
+  const abas = [['painel', 'Painel'], ['agenda', 'Agenda'], ['desempenho', 'Desempenho'], ['clientes', 'Clientes'], ['comparativo', 'Comparativo']];
   if (podeEditar()) abas.push(['importar', 'Importar relatório']);
   $app.innerHTML = `
   <header class="topo">
     <div class="marca"><img src="${LOGO}" alt="OTIMIZE"><span class="prod">Cobra<small>${esc(NOME_CLIENTE)}</small></span></div>
-    <nav>${abas.map(([id, rot]) => `<button data-aba="${id}" class="${S.aba === id ? 'ativo' : ''}">${rot}${id === 'confirmar' && aguardando().length ? `<span class="cont">${aguardando().length}</span>` : ''}</button>`).join('')}</nav>
+    <nav>${abas.map(([id, rot]) => `<button data-aba="${id}" class="${S.aba === id ? 'ativo' : ''}">${rot}${id === 'agenda' && contAgenda() ? `<span class="cont">${contAgenda()}</span>` : ''}</button>`).join('')}</nav>
     <div class="usuario"><span class="nome">${esc(S.perfil.nome)}<span class="papel"> · ${podeEditar() ? 'acesso completo' : 'somente visualização'}</span></span>
       <button id="b-sair">Sair</button></div>
   </header>
   <main id="conteudo"></main><div id="modal-area"></div>`;
   document.querySelectorAll('nav [data-aba]').forEach((b) => (b.onclick = () => { S.aba = b.dataset.aba; desenhar(); }));
   document.getElementById('b-sair').onclick = sair;
-  ({ painel: viewPainel, confirmar: viewConfirmar, desempenho: viewDesempenho, clientes: viewClientes, comparativo: viewComparativo, importar: viewImportar }[S.aba])();
+  ({ painel: viewPainel, agenda: viewAgenda, desempenho: viewDesempenho, clientes: viewClientes, comparativo: viewComparativo, importar: viewImportar }[S.aba])();
 }
 const $c = () => document.getElementById('conteudo');
 /** Opções do seletor manual de situação. "Pagamento informado", "Recebido parcial" e "Quitado" só nascem de lançamentos com valor:
@@ -184,6 +186,10 @@ function viewPainel() {
   const maxEnv = Math.max(...env.map((f) => f.saldo), 1);
   const porSit = {};
   ativos.forEach((l) => { const x = (porSit[l.situacao] ||= { n: 0, saldo: 0 }); x.n++; x.saldo += l.saldo; });
+  const recebidoTotal = Math.round(ativos.reduce((t, l) => t + (l.saldoRelatorio - l.saldo), 0) * 100) / 100;
+  const saldoAtual = Math.round((+atual.total_saldo - recebidoTotal) * 100) / 100;
+  const quitadosDesde = ativos.filter((l) => l.saldoRelatorio > 0 && l.saldo === 0).length;
+  const qtdAtual = atual.qtd_clientes - quitadosDesde;
   const retornos = ativos.filter((l) => l.retornoPendente);
   const spcVelhas = ativos.filter((l) => l.spcVelha);
   const saldoVelho = ativos.reduce((s, l) => s + l.saldoVelho, 0);
@@ -192,8 +198,8 @@ function viewPainel() {
   $c().innerHTML = `
   <p class="muted">Relatório emitido em <b>${dataBR(atual.data_emissao)}</b> · importado por ${esc(atual.importado_por_nome || '—')}</p>
   <div class="grade">
-    <div class="kpi"><small>Saldo em aberto</small><b>${brl(atual.total_saldo)}</b>${delta(+atual.total_saldo, ant && +ant.total_saldo)}</div>
-    <div class="kpi"><small>Clientes inadimplentes</small><b>${atual.qtd_clientes}</b>${delta(atual.qtd_clientes, ant?.qtd_clientes, (n) => n)}</div>
+    <div class="kpi"><small>Saldo em aberto</small><b>${brl(saldoAtual)}</b>${delta(saldoAtual, ant && +ant.total_saldo)}${recebidoTotal > 0 ? `<span class="delta muted">relatório ${brl(atual.total_saldo)} − recebido desde então ${brl(recebidoTotal)}</span>` : ''}</div>
+    <div class="kpi"><small>Clientes inadimplentes</small><b>${qtdAtual}</b>${delta(qtdAtual, ant?.qtd_clientes, (n) => n)}${quitadosDesde > 0 ? `<span class="delta muted">${quitadosDesde} quitado(s) desde o relatório</span>` : ''}</div>
     <div class="kpi"><small>Parcelas em aberto</small><b>${atual.qtd_parcelas}</b>${delta(atual.qtd_parcelas, ant?.qtd_parcelas, (n) => n)}</div>
     <div class="kpi"><small>% sobre o total do período</small><b>${atual.pct_inadimplencia != null ? String(atual.pct_inadimplencia).replace('.', ',') + '%' : '—'}</b><span class="delta muted">valor corrigido: ${brl(atual.total_corrigido)}</span></div>
     <div class="kpi"><small>Contatados nos últimos 30 dias</small><b>${emContato30}</b><span class="delta muted">de ${ativos.length} clientes</span></div>
@@ -217,7 +223,7 @@ function viewPainel() {
   const ir = (patch) => (e) => { e.preventDefault(); Object.assign(S.filtro, { busca: '', situacao: '', faixa: '', spc: '', so: '', ativos: true }, patch); S.aba = 'clientes'; desenhar(); };
   document.getElementById('ver-spc')?.addEventListener('click', ir({ so: 'spcvelha' }));
   document.getElementById('ver-ret')?.addEventListener('click', ir({ so: 'retorno' }));
-  document.getElementById('ver-conf')?.addEventListener('click', (e) => { e.preventDefault(); S.aba = 'confirmar'; desenhar(); });
+  document.getElementById('ver-conf')?.addEventListener('click', (e) => { e.preventDefault(); S.aba = 'agenda'; S.agendaSub = 'conferir'; desenhar(); });
 }
 
 /* ------------------------------------------------------------------ desempenho (visão do gestor) */
@@ -406,7 +412,7 @@ async function fichaCliente(cod) {
   <div class="fundo-modal" id="fundo"><div class="modal">
     <button class="btn sec peq fechar" id="x">Fechar ✕</button>
     <h2>${esc(l.cod)} · ${esc(l.nome)} ${l.spc ? '<span class="tag spc">SPC</span>' : ''} ${l.reincidente ? '<span class="tag">reincidente</span>' : ''}</h2>
-    <p class="muted">CPF: ${esc(l.cpf || 'não informado')} · Saldo <b>${brl(l.saldo)}</b> · Corrigido ${brl(l.corrigido)} · ${l.qtdParcelas} parcela(s) · maior atraso ${l.maxAtraso} dias</p>
+    <p class="muted">CPF: ${esc(l.cpf || 'não informado')} · Saldo atual <b>${brl(l.saldo)}</b>${l.recebidoDesde > 0 ? ` <small>(relatório ${brl(l.saldoRelatorio)} − recebido ${brl(l.recebidoDesde)})</small>` : ''} · Corrigido ${brl(l.corrigido)} · ${l.qtdParcelas} parcela(s) · maior atraso ${l.maxAtraso} dias</p>
     ${l.spcVelha ? '<div class="aviso perigo">Cliente negativado no SPC com parcela vencida há 5 anos ou mais. Verifique a regularidade da inscrição (CDC, art. 43, §1º).</div>' : ''}
     ${l.temVelha ? `<div class="aviso">Possui <b>${brl(l.saldoVelho)}</b> em parcelas vencidas há 5 anos ou mais (possível prescrição). Confirme com o jurídico antes de cobrar essas parcelas.</div>` : ''}
     ${!l.ativo ? '<div class="aviso">Este cliente não consta no último relatório (pagou ou foi baixado). O histórico foi mantido.</div>' : ''}
@@ -603,7 +609,7 @@ function ligarPagamento(l, depois) {
     if (v != null && !(v > 0)) return toast('Informe um valor válido (ex.: 150,00).', true);
     const { error } = await sb.rpc('informar_pagamento', { p_cod: l.cod, p_valor: v, p_data: document.getElementById('pg-data').value || null, p_forma: document.getElementById('pg-forma').value, p_obs: document.getElementById('pg-obs').value.trim() });
     if (error) return toast('Erro: ' + error.message, true);
-    toast('Pagamento informado. Confirme aqui quando o financeiro conferir (aba “A conferir”).'); depois();
+    toast('Pagamento informado. Confirme aqui quando o financeiro conferir (aba Agenda > A conferir).'); depois();
   });
 }
 function ligarAcoesPagamento(raiz, depois) {
@@ -640,14 +646,50 @@ function ligarAcoesPagamento(raiz, depois) {
   });
 }
 
-function viewConfirmar() {
+function listaAgenda(itens, vazio, comValor) {
+  if (!itens.length) return `<p class="muted">${vazio}</p>`;
+  const modelo = localStorage.getItem('msg_modelo') || MENSAGEM_PADRAO;
+  return GRUPOS_AGENDA.map(([g, rot]) => {
+    const xs = itens.filter((x) => x.grupo === g); if (!xs.length) return '';
+    return `<h4 style="margin:14px 0 6px">${rot} <span class="muted">(${xs.length})</span></h4>
+    <div class="tabela-rolagem"><table><thead><tr><th>Data</th><th>Cliente</th>${comValor ? '<th class="n">Prometido</th>' : ''}<th class="n">Saldo atual</th><th>Último contato</th><th></th></tr></thead><tbody>
+    ${xs.map((x) => `<tr class="clic ${g === 'atrasado' ? 'velha' : ''}" data-ficha="${esc(x.cod)}"><td>${dataBR(x.data)}<br><small class="muted">${x.dias === 0 ? 'hoje' : x.dias < 0 ? `há ${-x.dias} dia(s)` : `em ${x.dias} dia(s)`}</small></td>
+      <td><b>${esc(x.cod)} · ${esc(x.nome)}</b><br><span class="tag" data-sit="${esc(x.situacao)}">${esc(x.situacao)}</span></td>
+      ${comValor ? `<td class="n">${x.valor ? brl(x.valor) : '—'}</td>` : ''}<td class="n">${brl(x.saldo)}</td>
+      <td><small>${esc(String(x.nota).slice(0, 90))}</small></td>
+      <td>${x.celular ? `<a class="btn wa peq" target="_blank" rel="noopener noreferrer" data-wa href="${linkWhatsApp(x.celular.wa, montarMensagem(modelo, x.nome, x.saldo))}">WhatsApp</a>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }).join('');
+}
+
+function viewAgenda() {
   if (!S.imps.length) return semDados();
+  const ag = montarAgenda(S.linhas);
+  const sub = S.agendaSub || 'conferir';
+  const nConf = aguardando().length + ag.promessas.length, nRet = ag.retornos.length;
+  const cab = `<div class="subabas"><button data-sub="conferir" class="${sub === 'conferir' ? 'ativo' : ''}">A conferir (${nConf})</button>
+    <button data-sub="retornos" class="${sub === 'retornos' ? 'ativo' : ''}">Retornos agendados (${nRet})</button></div>`;
+  if (sub === 'retornos') {
+    $c().innerHTML = `${cab}<div class="card"><h2>Retornos agendados (${nRet})</h2>
+      <p class="muted">Próximo contato combinado no último registro de cada cliente. Tocar na linha abre a ficha para registrar o contato.</p>
+      ${listaAgenda(ag.retornos, 'Nenhum retorno agendado. Ao registrar um contato, preencha “Próximo contato”.', false)}</div>`;
+    ligarAgenda(); return;
+  }
+  viewConferir(cab, ag);
+}
+
+function ligarAgenda() {
+  document.querySelectorAll('#conteudo [data-sub]').forEach((b) => (b.onclick = () => { S.agendaSub = b.dataset.sub; desenhar(); }));
+  document.querySelectorAll('#conteudo [data-ficha]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('a[data-wa]')) return; e.preventDefault(); fichaCliente(el.dataset.ficha); }));
+}
+
+function viewConferir(cab, ag) {
   const fila = aguardando().slice().sort((a, b) => (a.informado_em > b.informado_em ? 1 : -1));
   const nomeDe = (cod) => S.clientes.find((c) => c.cod === cod)?.nome || cod;
   const saldoDe = (cod) => S.linhas.find((x) => x.cod === cod)?.saldo || 0;
   const tratados = S.pagamentos.filter((p) => p.status !== 'aguardando').slice(0, 30);
-  $c().innerHTML = `
-  <div class="card"><h2>A conferir (${fila.length})</h2>
+  $c().innerHTML = `${cab}
+  <div class="card"><h2>Pagamentos informados, aguardando conferência (${fila.length})</h2>
     <p class="muted">${podeConfirmar() ? 'Confira cada pagamento com o financeiro e confirme com o valor que realmente entrou.' : 'Pagamentos que a cobrança informou e que ainda aguardam conferência com o financeiro. Você acompanha; quem confirma é a cobrança.'}</p>
     ${fila.length ? fila.map((p) => `<div class="card" style="margin-bottom:10px">
       <div class="pag-linha" style="grid-template-columns:1.2fr 2fr">
@@ -657,6 +699,9 @@ function viewConfirmar() {
       ${podeConfirmar() ? `<div style="margin-top:10px">${formConfirmacao(p)}</div>` : ''}
     </div>`).join('') : '<p>Nada aguardando conferência.</p>'}
   </div>
+  <div class="card"><h2>Promessas de pagamento (${ag.promessas.length})</h2>
+    <p class="muted">Data e valor prometidos no último contato de cada cliente. Quando a data chegar, confira se o dinheiro entrou e lance o recebimento na ficha do cliente. Se não entrou, registre um novo contato.</p>
+    ${listaAgenda(ag.promessas, 'Nenhuma promessa de pagamento em aberto. Ao registrar um contato, preencha “Promessa de pagamento”.', true)}</div>
   <div class="card"><h3>Tratados recentemente</h3>
     ${tratados.length ? `<div class="tabela-rolagem" style="max-height:340px"><table><thead><tr><th>Cliente</th><th>Informado</th><th>Status</th><th class="n">Valor confirmado</th><th>Confirmado por</th></tr></thead><tbody>
     ${tratados.map((p) => `<tr class="clic" data-ficha="${esc(p.cod)}"><td>${esc(p.cod)} · ${esc(nomeDe(p.cod))}</td><td>${p.valor_informado != null ? brl(p.valor_informado) : '—'} · ${esc(p.forma)}</td>
@@ -664,7 +709,7 @@ function viewConfirmar() {
     </tbody></table></div>` : '<p class="muted">Nenhum ainda.</p>'}</div>`;
   const recarregar = async () => { await carregar(); desenhar(); };
   ligarAcoesPagamento($c(), recarregar);
-  document.querySelectorAll('#conteudo [data-ficha]').forEach((el) => (el.onclick = (e) => { e.preventDefault(); fichaCliente(el.dataset.ficha); }));
+  ligarAgenda();
 }
 
 /* ------------------------------------------------------------------ comparativo */

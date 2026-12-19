@@ -173,6 +173,10 @@ main>h2.disp{text-transform:uppercase;letter-spacing:.02em;font-weight:400}
 a{color:var(--vermelho)}a:hover{color:var(--vermelho-esc)}
 .btn.wa,.btn.wa:hover{color:#fff}
 
+/* subabas da Agenda */
+.subabas{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.subabas button{background:var(--branco);border:1px solid var(--borda);border-radius:99px;padding:7px 16px;cursor:pointer;font-weight:600;color:var(--grafite)}
+.subabas button.ativo{background:var(--preto);border-color:var(--preto);color:#fff}
 /* celular: cabeçalho compacto (marca + usuário numa linha, menu rolando na horizontal) */
 @media(max-width:700px){
   header.topo{display:grid;grid-template-columns:1fr auto;grid-template-areas:"marca usuario" "menu menu";gap:0 10px;padding:0 12px}
