@@ -72,7 +72,7 @@ function telaLogin(msg = '') {
           <button type="button" id="ver-senha" aria-label="Mostrar senha">Mostrar</button></div>
         <p class="erro lg-erro" id="erro-login" role="alert">${esc(msg)}</p>
         <button class="btn lg-entrar" id="b-entrar">Entrar</button>
-        <p class="lg-ajuda">Problemas para entrar? Fale com a OTIMIZE.</p>
+        <p class="lg-ajuda">Problemas para entrar? <a href="${'https://wa.me/5547996099777?text=' + encodeURIComponent('Estou tentando acessar o Cobra (cobra.otimizesolucoes.com.br - ' + NOME_CLIENTE + ') e preciso de ajuda.')}" target="_blank" rel="noopener noreferrer">Fale com a OTIMIZE</a>.</p>
       </form>
     </section>
   </main>`;

@@ -46,6 +46,7 @@ main.lg{max-width:none;margin:0;padding:0}
 .lg-entrar{width:100%;margin-top:14px;padding:12px 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .lg-entrar:disabled{opacity:.7;cursor:wait}
 .lg-ajuda{text-align:center;color:var(--suave);font-size:12px;margin:18px 0 0}
+.lg-ajuda a{color:var(--vermelho);font-weight:600;text-decoration:underline}
 @media (max-width:860px){
   .lg{grid-template-columns:1fr}
   .lg-marca{display:none}
