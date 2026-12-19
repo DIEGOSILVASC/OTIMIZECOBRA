@@ -201,7 +201,7 @@ function viewPainel() {
     <div class="kpi"><small>Saldo em aberto</small><b>${brl(saldoAtual)}</b>${delta(saldoAtual, ant && +ant.total_saldo)}${recebidoTotal > 0 ? `<span class="delta muted">relatório ${brl(atual.total_saldo)} − recebido desde então ${brl(recebidoTotal)}</span>` : ''}</div>
     <div class="kpi"><small>Clientes inadimplentes</small><b>${qtdAtual}</b>${delta(qtdAtual, ant?.qtd_clientes, (n) => n)}${quitadosDesde > 0 ? `<span class="delta muted">${quitadosDesde} quitado(s) desde o relatório</span>` : ''}</div>
     <div class="kpi"><small>Parcelas em aberto</small><b>${atual.qtd_parcelas}</b>${delta(atual.qtd_parcelas, ant?.qtd_parcelas, (n) => n)}</div>
-    <div class="kpi"><small>% sobre o total do período</small><b>${atual.pct_inadimplencia != null ? String(atual.pct_inadimplencia).replace('.', ',') + '%' : '—'}</b><span class="delta muted">valor corrigido: ${brl(atual.total_corrigido)}</span></div>
+    <div class="kpi"><small>% do vencido em aberto</small><b>${atual.pct_inadimplencia != null ? String(atual.pct_inadimplencia).replace('.', ',') + '%' : '—'}</b><span class="delta muted">saldo do relatório ÷ total original vencido até ${dataBR(atual.data_emissao)}${atual.total_periodo != null ? ' (' + brl(atual.total_periodo) + ')' : ''}. Dado do relatório da loja.</span><span class="delta muted">valor corrigido: ${brl(atual.total_corrigido)}</span></div>
     <div class="kpi"><small>Contatados nos últimos 30 dias</small><b>${emContato30}</b><span class="delta muted">de ${ativos.length} clientes</span></div>
   </div>
   ${spcVelhas.length ? `<div class="aviso perigo"><b>Atenção:</b> ${spcVelhas.length} cliente(s) marcado(s) como negativados no SPC têm parcela vencida há 5 anos ou mais.
